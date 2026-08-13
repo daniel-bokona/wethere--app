@@ -1,0 +1,35 @@
+import 'dart:convert';
+import 'package:http/http.dart' as http;
+
+class ApiService {
+  // Live API for Addis Ababa, Ethiopia (Lat: 8.9806, Long: 38.7578)
+  static const String _url =
+      'https://api.open-meteo.com/v1/forecast?latitude=8.9806&longitude=38.7578&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m,wind_direction_10m';
+
+  Future<Map<String, dynamic>> fetchCurrentWeather() async {
+    try {
+      final response = await http.get(Uri.parse(_url));
+
+      if (response.statusCode == 200) {
+        final data = json.decode(response.body);
+        return data['current'];
+      } else {
+        throw Exception('Failed to load weather data from API (Status: ${response.statusCode})');
+      }
+    } catch (e) {
+      throw Exception('Network error fetching weather data: $e');
+    }
+  }
+
+  /// Translates standard WMO Weather Codes to human-readable descriptions
+  String getWeatherCondition(int code) {
+    if (code == 0) return 'Clear sky today.';
+    if (code >= 1 && code <= 3) return 'Partly cloudy today.';
+    if (code == 45 || code == 48) return 'Foggy conditions today.';
+    if (code >= 51 && code <= 67) return 'Light rain expected today.';
+    if (code >= 71 && code <= 77) return 'Snow fall expected today.';
+    if (code >= 80 && code <= 82) return 'Expect high rain today.';
+    if (code >= 95) return 'Thunderstorms expected today.';
+    return 'Expect high rain today.';
+  }
+}
